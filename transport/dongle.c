@@ -1183,16 +1183,9 @@ static void xone_dongle_fw_load(struct work_struct *work)
 	device_wakeup_enable(&dongle->mt.udev->dev);
 
 	/*
-	 * xone_mt76_init_radio() ends with xone_mt76_set_pairing(false),
-	 * which sets the beacon pair flag to 0 and a restrictive RX filter.
-	 * In this state already-paired controllers cannot reconnect: they see
-	 * the beacon but are rejected by the filter.
-	 *
-	 * Enable pairing so controllers present at boot or after a replug
-	 * reconnect automatically without requiring a manual button press.
-	 * The channel scan cycles through all 12 channels at 2 s each
-	 * (24 s per full cycle), so the timeout must be long enough for
-	 * at least two full cycles.  Use the default 60 s timeout.
+	 * Start the driver's normal reconnect/pairing scan after firmware load,
+	 * but rely on the mt76 RX filter patch so already-paired controllers can
+	 * reconnect without requiring a new manual pairing transaction.
 	 */
 	err = xone_dongle_toggle_pairing(dongle, true);
 	if (err)

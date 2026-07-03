@@ -1149,10 +1149,12 @@ int xone_mt76_set_pairing(struct xone_mt76 *mt, bool enable)
 {
 	int err;
 
-	if (enable)
-		xone_mt76_write_register(mt, MT_RX_FILTR_CFG, 0x014f13);
-	else
-		xone_mt76_write_register(mt, MT_RX_FILTR_CFG, 0x017f17);
+	/*
+	 * Keep the RX filter open in both modes.  The beacon pair flag below
+	 * controls whether new pairing is advertised; closing the RX filter
+	 * also prevents already-paired controllers from reconnecting.
+	 */
+	xone_mt76_write_register(mt, MT_RX_FILTR_CFG, 0x014f13);
 
 	err = xone_mt76_write_beacon(mt, enable);
 	if (err)
